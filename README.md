@@ -1,39 +1,25 @@
-# Kanban Board — Frontend Assessment
+# Kanban Board — Frontend Technical Assessment
 
-Single-screen Kanban built with Next.js App Router, Zustand (with Immer), and `@hello-pangea/dnd`. Includes an Offline Guard that disables drag-and-drop and surfaces a toast when the user attempts to drag while offline.
+Live demo: https://kanban-board-nine-orcin.vercel.app/
+Repository: https://github.com/braindead21/kanban-board.git
 
-## Tech Choices
+This single-screen Kanban is built with Next.js (App Router), React, TypeScript, Tailwind CSS, and Zustand with Immer. Drag-and-drop is provided by `@hello-pangea/dnd`. The goal was to match the layout and interaction feel of the provided reference while keeping the codebase small, intentional, and easy to reason about.
 
-- State management: **Zustand + Immer** — minimal, fast, with ergonomic immutable updates.
-- Drag-and-drop: **@hello-pangea/dnd** — clean cross-column reordering with great accessibility.
-- Styling: **Tailwind CSS** — quick iteration and consistent design tokens.
-- Toasts: **react-hot-toast** — lightweight feedback system.
+## Overview
 
-## Data Model (Why)
+The board contains five workflow columns — New, Initial Qualification, First Interview, Second Interview, and Contract Proposal. Cards can be reordered within a column and moved across columns using drag-and-drop. Styling is Tailwind-based with compact typographic hierarchy, task counts in headers, subtle shadows, transitions, and hover states. A global toast provider keeps feedback lightweight and consistent.
 
-- Normalized structure to minimize re-renders and enable efficient updates:
-	- `cards: Record<CardId, Card>` — all card data keyed by id.
-	- `columns: Record<ColumnId, { id, title, cardIds: string[] }>` — columns hold only card ids.
-	- `columnOrder: ColumnId[]` — ordered list of columns for rendering.
-	- `isOnline: boolean` — global connectivity state.
+## Global State and Data Model
 
-This avoids copying whole card objects when reordering. Components subscribe to small slices via selectors, improving performance.
+State is managed globally with **Zustand** and updated immutably via **Immer**. The data model is normalized: cards live in a dictionary keyed by ID; columns store only ordered `cardIds`; and `columnOrder` determines the rendered sequence of columns. This structure was chosen for global consistency, predictable updates, and performance. Moving a card becomes a clear array operation (remove from source, insert into destination) without cloning entire card objects, which reduces unnecessary re-renders. Components subscribe to narrow selectors so unrelated changes don’t cascade through the tree.
 
-## Offline Guard (How)
+## Offline Guard (Logic)
 
-- We listen to browser `online`/`offline` events in `src/hooks/useNetworkStatus.ts` and update `isOnline` in the store.
-- Cards intercept `pointerdown` via `Card` and:
-	- Prevent the gesture when offline.
-	- Show a toast: "Connection lost: Action disabled".
-- Draggable also sets `isDragDisabled={!isOnline}` for complete safety.
-- The UI reflects offline mode with a dimmed board and a banner.
+The app actively listens to browser `online` and `offline` events and reflects connectivity through a global `isOnline` flag. When the user goes offline, drag-and-drop is immediately disabled; drag attempts are intercepted at the gesture start and prevented; and a toast message is shown — “Connection lost: Action disabled.” The board visually communicates a locked state by dimming. Network listeners are registered in a dedicated hook and cleaned up on unmount to avoid memory leaks and keep lifecycle management tidy.
 
-## Drag Handling (How)
+## Drag Handling
 
-- `KanbanBoard` wraps content in `DragDropContext` and handles `onDragEnd`:
-	- Reorder within a column → `moveWithinColumn(columnId, from, to)`.
-	- Move across columns → `moveAcrossColumns(srcId, dstId, cardId, destIndex)`.
-- All updates are immutable and confined to the normalized arrays.
+`DragDropContext` delegates the end of a gesture to either an in-column reorder or a cross-column move. Because state is normalized, both paths are simple index updates on arrays, and Immer ensures the changes remain immutable and predictable.
 
 ## Run Locally
 
@@ -44,7 +30,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Deploy
+## Production Build and Deploy
 
 1. Create a GitHub repository and push this folder:
 	 ```bash
@@ -55,21 +41,22 @@ Open http://localhost:3000.
 	 git remote add origin <YOUR_REPO_URL>
 	 git push -u origin main
 	 ```
-2. Vercel: Import the repo and deploy (defaults work). The app uses Next.js 16 App Router and static rendering for the board page.
+The project builds successfully with `next build` and runs in production mode on Vercel. The live deployment is linked at the top.
 
-## File Map
+## Files
 
-- `src/store/board.ts` — Zustand store, actions, selectors.
-- `src/hooks/useNetworkStatus.ts` — connectivity listener with cleanup.
-- `src/components/Providers.tsx` — global `<Toaster />` provider.
-- `src/components/Kanban.tsx` — `DragDropContext` orchestration.
-- `src/components/Column.tsx` — droppable column container.
-- `src/components/Card.tsx` — draggable card with offline guard.
-- `src/app/page.tsx` — single-screen Kanban page.
+- [src/store/board.ts](src/store/board.ts)
+- [src/hooks/useNetworkStatus.ts](src/hooks/useNetworkStatus.ts)
+- [src/components/Providers.tsx](src/components/Providers.tsx)
+- [src/components/Kanban.tsx](src/components/Kanban.tsx)
+- [src/components/Column.tsx](src/components/Column.tsx)
+- [src/components/Card.tsx](src/components/Card.tsx)
+- [src/app/page.tsx](src/app/page.tsx)
 
 ## Notes on Engineering Quality
 
-- Immutable updates via Immer (no direct mutation of state objects exposed to components).
-- Clean lifecycle management: listeners attached once and cleaned on unmount.
-- Performance: normalized data + slice selectors + `React.memo` for `Card`.
-- UI polish: spacing, headers, counters, shadows, and subtle transitions echo the reference video.
+Immutable updates via Immer; listeners attached once and cleaned on unmount; normalized state + selector-based subscriptions keep re-renders focused; and UI polish includes column counts, spacing, shadows, hover states, and restrained transitions.
+
+On tooling: AI assistants were used as productivity aids for boilerplate and syntax. All logic and architectural decisions—data normalization, offline behavior, state transitions—were implemented intentionally. In-code comments describe the rationale behind key choices.
+
+Thanks for reviewing this submission.

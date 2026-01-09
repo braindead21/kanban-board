@@ -24,3 +24,16 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Scoped caret-hiding utility for demo pages.
+   Hides the text caret to prevent the bottom-left caret line when
+   caret browsing is on or a stray focus occurs. Inputs/textareas keep
+   their caret for usability. */
+.no-caret, .no-caret * {
+  caret-color: transparent !important;
+}
+.no-caret input,
+.no-caret textarea,
+.no-caret [contenteditable="true"] {
+  caret-color: auto !important;
+}

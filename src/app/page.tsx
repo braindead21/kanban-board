@@ -14,7 +14,7 @@ export default function Home() {
   const isOnline = useIsOnline();
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="no-caret min-h-screen bg-slate-100">
       {/* Top bar approximating the reference look */}
       <div className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between p-3">

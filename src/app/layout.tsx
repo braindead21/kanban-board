@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { HideNextToolbar } from "@/components/HideNextToolbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +32,8 @@ export default function RootLayout({
         {children}
         {/* Client-side providers for toast messages and future context */}
         <Providers />
+        {/* Dev-only: hide Next.js toolbar bubble for cleaner demos */}
+        {process.env.NODE_ENV === "development" && <HideNextToolbar />}
       </body>
     </html>
   );
