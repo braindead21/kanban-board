@@ -1,4 +1,4 @@
-# Kanban Board — Frontend Technical Assessment
+# Kanban Board 
 
 Live demo: https://kanban-board-nine-orcin.vercel.app/
 Repository: https://github.com/braindead21/kanban-board.git
